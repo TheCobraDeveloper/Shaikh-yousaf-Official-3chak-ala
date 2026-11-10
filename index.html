@@ -73,6 +73,97 @@ section{
   margin:auto;
 }
 
+/* PASSWORD LOCK — ONLY ADDITION */
+body.password-locked{
+  overflow:hidden;
+}
+
+#passwordGate{
+  position:fixed;
+  inset:0;
+  z-index:200000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  overflow:hidden;
+  background:#030303;
+}
+
+#passwordGate::before{
+  content:"";
+  position:absolute;
+  inset:-18px;
+  background:
+    linear-gradient(rgba(0,0,0,.84),rgba(0,0,0,.92)),
+    url("yousaf-8.jpg") center/cover no-repeat;
+  filter:blur(7px) brightness(.45);
+  transform:scale(1.05);
+}
+
+.gate-card{
+  position:relative;
+  z-index:1;
+  width:min(100%,420px);
+  padding:30px 22px;
+  text-align:center;
+  background:rgba(5,5,5,.88);
+  border:1px solid var(--gold);
+  border-radius:22px;
+  box-shadow:0 0 35px #d4af3740;
+}
+
+.gate-title{
+  color:var(--gold2);
+  font-size:clamp(22px,6vw,30px);
+  font-weight:900;
+  letter-spacing:1px;
+  line-height:1.4;
+}
+
+.gate-subtitle{
+  color:#eee;
+  margin:10px 0 20px;
+  font-family:"Noto Nastaliq Urdu",serif;
+  line-height:2;
+}
+
+#sitePassword{
+  width:100%;
+  padding:13px 15px;
+  border:1px solid var(--gold);
+  border-radius:12px;
+  background:#111;
+  color:#fff;
+  text-align:center;
+  font-size:18px;
+  outline:none;
+  direction:ltr;
+}
+
+#sitePassword:focus{
+  box-shadow:0 0 0 2px #d4af3744;
+}
+
+.gate-submit{
+  width:100%;
+  margin:14px 0 0;
+  padding:12px;
+  border:0;
+  border-radius:25px;
+  background:linear-gradient(135deg,#ffe28a,#d4af37);
+  color:#080808;
+  font-weight:900;
+  font-size:16px;
+}
+
+.gate-error{
+  min-height:27px;
+  margin-top:10px;
+  color:#ff7777;
+  font-size:13px;
+}
+
 /* HEADER */
 header{
   position:sticky;
@@ -1026,7 +1117,43 @@ footer strong{
 </style>
 </head>
 
-<body>
+<body class="password-locked">
+
+<!-- PASSWORD SCREEN — ONLY ADDITION -->
+<div id="passwordGate" role="dialog" aria-modal="true" aria-labelledby="passwordGateTitle">
+  <div class="gate-card">
+
+    <h1 class="gate-title" id="passwordGateTitle">
+      SHAIKH YOUSAF OFFICIAL
+    </h1>
+
+    <p class="gate-subtitle">
+      یہ ویب سائٹ پاس ورڈ سے محفوظ ہے<br>
+      براہِ کرم پاس ورڈ درج کریں
+    </p>
+
+    <form onsubmit="return unlockShaikhWebsite(event)">
+
+      <input
+        id="sitePassword"
+        type="password"
+        placeholder="Enter Password"
+        autocomplete="current-password"
+        aria-label="Website password"
+        required
+        autofocus
+      >
+
+      <button class="gate-submit" type="submit">
+        ویب سائٹ کھولیں
+      </button>
+
+    </form>
+
+    <p id="passwordGateError" class="gate-error" role="alert"></p>
+
+  </div>
+</div>
 
 <!-- BACKGROUND MUSIC -->
 <audio id="bgMusic" preload="metadata">
@@ -2055,18 +2182,7 @@ onclick="if(event.target===this)closePhoto()">
 <script>
 
 /* WELCOME SCREEN */
-
-setTimeout(function(){
-
-const welcome=document.getElementById("welcome");
-
-welcome.style.opacity="0";
-
-setTimeout(function(){
-welcome.style.display="none";
-},800);
-
-},3500);
+/* Welcome screen starts only after password is accepted. */
 
 
 /* MUSIC */
@@ -3418,6 +3534,64 @@ closeInstallGuide();
 }
 
 });
+
+
+/* PASSWORD UNLOCK — ONLY ADDITION */
+
+function unlockShaikhWebsite(event){
+
+if(event){
+  event.preventDefault();
+}
+
+const field=document.getElementById("sitePassword");
+const error=document.getElementById("passwordGateError");
+
+if(field && field.value==="openaa@1"){
+
+  document.getElementById("passwordGate").style.display="none";
+
+  document.body.classList.remove("password-locked");
+
+  error.textContent="";
+
+  const welcome=document.getElementById("welcome");
+
+  if(welcome){
+
+    welcome.style.display="flex";
+    welcome.style.opacity="1";
+
+    setTimeout(function(){
+
+      welcome.style.opacity="0";
+
+      setTimeout(function(){
+
+        welcome.style.display="none";
+
+      },800);
+
+    },3500);
+
+  }
+
+  return false;
+
+}
+
+if(error){
+  error.textContent="غلط پاس ورڈ، دوبارہ کوشش کریں۔";
+}
+
+if(field){
+  field.value="";
+  field.focus();
+}
+
+return false;
+
+}
 
 </script>
 
